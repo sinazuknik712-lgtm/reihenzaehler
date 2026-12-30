@@ -1,1 +1,87 @@
- 
+ <!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sophie Reihenzähler</title>
+<style>
+body{background:#f5f2ed;color:#344b3b;font-family:Arial,sans-serif;text-align:center;padding:20px;max-width:450px;margin:auto}
+h1{font-size:28px}
+#reihe{font-size:65px;font-weight:bold;margin:20px}
+#hinweis{background:#dce7dc;border-radius:18px;padding:24px;font-size:22px;font-weight:bold}
+button{border:0;border-radius:16px;padding:20px;font-size:18px;margin:5px;cursor:pointer}
+.gross{background:#698671;color:white;width:95%;min-height:90px;font-size:23px}
+.klein{background:#e8d1d6;color:#344b3b}
+.zahlen{display:flex;justify-content:space-around;margin:25px 0}
+.zahl{font-size:32px;font-weight:bold}
+select{padding:12px;border-radius:10px;font-size:18px;background:white;color:#344b3b}
+</style>
+</head>
+<body>
+<h1>🧶 Sophies Reihenzähler</h1>
+<select id="modus" onchange="wechsel()">
+<option value="1">Zunahmen</option>
+<option value="0">Gerade stricken</option>
+<option value="-1">Abnahmen</option>
+</select>
+<p>Nächste Reihe</p>
+<div id="reihe"></div>
+<div id="hinweis"></div>
+<p>Letzte 3 Maschen abheben.<br>Faden vor der Arbeit.</p>
+<div class="zahlen">
+<div>Fertige Reihen<div class="zahl" id="gesamt"></div></div>
+<div>Maschenzahl<div class="zahl" id="maschen"></div></div>
+</div>
+<button class="gross" onclick="weiter()">✓ Reihe fertig gestrickt</button>
+<br>
+<button class="klein" onclick="zurueck()">↶ Zurück</button>
+<button class="klein" onclick="reset()">Neustart</button>
+<p>Dein Fortschritt wird automatisch gespeichert.</p>
+<script>
+let s={n:0,r:0,m:6,modus:1};
+let verlauf=[];
+try{
+let gespeichert=JSON.parse(localStorage.getItem('sophieApp'));
+if(gespeichert){s=gespeichert.s;verlauf=gespeichert.verlauf;}
+}catch(e){}
+function anzeigen(){
+document.getElementById('modus').value=s.modus;
+document.getElementById('reihe').textContent=(s.r+1)+' / 8';
+document.getElementById('gesamt').textContent=s.n;
+document.getElementById('maschen').textContent=s.m;
+let h=document.getElementById('hinweis');
+let text='Normal stricken';
+if(s.r===7&&s.modus===1)text='Jetzt zunehmen! 3. Masche verdoppeln.';
+if(s.r===7&&s.modus===-1&&s.m>6)text='Jetzt abnehmen! 3. und 4. Masche zusammenstricken.';
+if(s.modus===-1&&s.m===6)text='6 Maschen erreicht. Jetzt abketten.';
+h.textContent=text;
+h.style.background=text==='Normal stricken'?'#dce7dc':'#e8c1cc';
+try{localStorage.setItem('sophieApp',JSON.stringify({s,verlauf}));}catch(e){}
+}
+function sichern(){verlauf.push({...s});}
+function weiter(){
+if(s.modus===-1&&s.m===6)return;
+sichern();
+s.n++;
+s.r++;
+if(s.r===8){s.m=Math.max(6,s.m+s.modus);s.r=0;}
+anzeigen();
+}
+function wechsel(){
+sichern();
+s.modus=Number(document.getElementById('modus').value);
+s.r=0;
+anzeigen();
+}
+function zurueck(){
+if(verlauf.length)s=verlauf.pop();
+anzeigen();
+}
+function reset(){
+if(confirm('Wirklich neu anfangen?')){
+s={n:0,r:0,m:6,modus:1};verlauf=[];anzeigen();
+}}
+anzeigen();
+</script>
+</body>
+</html>
